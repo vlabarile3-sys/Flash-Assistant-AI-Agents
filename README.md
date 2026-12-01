@@ -1,5 +1,7 @@
 # Flash Assistant — AI Agents
 
+**[Try the live demo](https://vlabarile3-sys.github.io/Flash-Assistant-AI-Agents/)**
+
 A browser-only portfolio demo inspired by the original [Flash Assistant](https://github.com/vlabarile3-sys/Flash-Assistant). It shows how simulated AI agents could support a human quality-assurance workflow, while leaving the final decision to a human reviewer. This is a standalone mock, not a full Apps Script port or a live AI system.
 
 The demo retains the original-style escalation wizard, unified queue, reference, human analysis thread and QA resolution interface. It also includes a guided practice case, a responsive mobile queue and the Jixy knowledge helper.
