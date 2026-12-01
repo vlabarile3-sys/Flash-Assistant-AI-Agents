@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser-only QA workflow with simulated agent assistance.">
+  <title>Flash Assistant | AI Agent Version</title>
+  <link rel="stylesheet" href="original.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <div class="background-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  </div>
+  <main class="container">
+    <header class="app-header">
+      <h1><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>Flash Assistant <span class="version-label">AI Agent Version</span></h1>
+      <div class="header-actions">
+        <div class="glass-badge">QUEUE <strong>GLOBAL UNIFIED</strong></div>
+        <div class="glass-badge"><span class="status-dot"></span> Local demo</div>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4m0-15.6-1.4 1.4M5.6 18.4l-1.4 1.4"></path></svg></button>
+      </div>
+    </header>
+
+    <div class="demo-notice" role="note"><strong>Simulation:</strong> fictional tickets, reviews and knowledge base. Three rule-based agents assist QA; no real AI, network, or external actions. Changes disappear on reload.</div>
+
+    <section class="view-selector" aria-label="Demo views">
+      <div class="view-selector-heading"><h2>Choose your view</h2><p>Switch views to follow the same ticket from human analysis to QA.</p></div>
+      <div class="view-buttons" role="group" aria-label="Choose demo view">
+        <button type="button" class="btn-secondary" data-view="agent" aria-pressed="true">Human Agent</button>
+        <button type="button" class="btn-secondary" data-view="qa" aria-pressed="false">QA</button>
+      </div>
+      <p id="view-description" class="view-description" role="status">Human Agent: create an escalation or add an independent analysis. This is a demo view, not a login.</p>
+    </section>
+
+    <section id="practice-intro" class="practice-intro" aria-labelledby="practice-title" hidden>
+      <div><h2 id="practice-title">New to QA?</h2><p>Practice with a fictional case, step by step. Your practice decision will not change the queue.</p></div>
+      <button id="start-guide" class="btn-secondary" type="button">Try a guided QA case</button>
+    </section>
+    <p id="practice-status" class="feedback-message" role="status" hidden></p>
+
+    <section id="agent-entry" class="glass-panel" aria-label="Escalation entry form">
+      <form id="entry-form">
+        <div class="wizard-progress" aria-label="Form progress">
+          <div class="step-indicator active" id="indicator-1">1. Job ID</div>
+          <div class="step-indicator" id="indicator-2">2. Context</div>
+          <div class="step-indicator" id="indicator-3">3. Verdict</div>
+        </div>
+        <div class="wizard-step active" id="step-1">
+          <h2 class="step-title">Task Identification</h2><p class="step-description">Provide the target workflow and the unique Job ID.</p>
+          <div class="form-grid">
+            <div class="form-group"><label for="workflow">Active Workflow</label><input type="text" id="workflow" value="SAMPLE" readonly></div>
+            <div class="form-group"><label for="job-id">Job ID Number <span class="required">*</span></label><input type="text" id="job-id" placeholder="e.g. SAMPLE-2041" autocomplete="off" aria-describedby="job-id-error"><p id="job-id-error" class="form-error" role="alert"></p></div>
+          </div>
+          <div class="wizard-footer"><button type="button" class="btn-primary" id="next-1">Next Step</button></div>
+        </div>
+        <div class="wizard-step" id="step-2">
+          <h2 class="step-title">Add context (optional)</h2><p class="step-description">Provide text to help QA understand the context.</p>
+          <div class="form-group field-space"><label for="query">User Query (Prompt)</label><textarea id="query" rows="3" placeholder="Enter a fictional user query"></textarea></div>
+          <div class="form-group"><label for="response">Model Response</label><textarea id="response" rows="3" placeholder="Enter a fictional model response"></textarea></div>
+          <div class="wizard-footer between"><button type="button" class="btn-secondary" data-step="1">Back</button><button type="button" class="btn-primary" data-step="3">Next Step</button></div>
+        </div>
+        <div class="wizard-step" id="step-3">
+          <h2 class="step-title">Initial assessment</h2><p class="step-description">Add your initial hypothesis and rationale. Human QA makes the final decision later.</p>
+          <div class="form-grid">
+            <div class="form-group"><label for="initial-verdict">Your Policy Hypothesis <span class="required">*</span></label><select id="initial-verdict" aria-describedby="initial-verdict-error"><option value="">Select a verdict</option><option>Accurate</option><option>Needs context</option><option>Unable to determine</option></select><p id="initial-verdict-error" class="form-error" role="alert"></p></div>
+            <div class="form-group"><label for="initial-note">Your Rationale <span class="required">*</span></label><textarea id="initial-note" rows="4" placeholder="Explain your assessment" aria-describedby="initial-note-help initial-note-error"></textarea><p id="initial-note-help" class="field-help">Explain your assessment in at least 15 characters.</p><p id="initial-note-error" class="form-error" role="alert"></p></div>
+          </div>
+          <div class="wizard-footer between"><button type="button" class="btn-secondary" data-step="2">Back</button><button type="submit" class="btn-primary">Escalate to QA</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="glass-panel queue-panel" aria-labelledby="queue-title">
+      <div class="table-header">
+        <div><h2 id="queue-title">Unified Queue</h2><span id="queue-role" class="role-badge">HUMAN AGENT VIEW · SAMPLE DATA</span><p id="queue-overview" class="queue-overview"></p></div>
+        <div class="search-container"><label class="sr-only" for="search">Search Job ID</label><input id="search" type="search" placeholder="Search Job ID..."></div>
+      </div>
+      <p class="queue-legend">Open tickets appear first. <strong>Pending QA:</strong> awaiting a decision · <strong>Expired · open:</strong> overdue and still awaiting QA · <strong>Resolved:</strong> decision recorded</p>
+      <p id="queue-feedback" class="feedback-message" role="status"></p>
+      <div id="queue-list" class="queue-list">
+      <div class="table-wrapper">
+        <table id="log-table">
+          <thead><tr><th>Time</th><th>Status</th><th>Workflow</th><th>Job ID / Reference</th><th>Agent Thread</th><th>QA Policy</th><th>QA Note</th><th>Action</th></tr></thead>
+          <tbody id="queue-body"></tbody>
+        </table>
+      </div>
+      <ul id="queue-mobile" class="queue-mobile" aria-label="Tickets"></ul>
+      <p id="empty-state" class="empty-state" hidden>No matching tickets. Try a different Job ID.</p>
+      </div>
+      <p class="queue-footnote">All changes remain in this browser session.</p>
+    </section>
+  </main>
+
+  <dialog id="reference-dialog" class="demo-dialog">
+    <div class="modal-content">
+      <h2 class="modal-title">Reference Details</h2><div id="reference-content"></div>
+      <div class="modal-actions"><button type="button" class="btn-secondary" data-close="reference-dialog">Close</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="thread-dialog" class="demo-dialog">
+    <div class="modal-content">
+      <h2 class="modal-title">Thread History</h2><p class="dialog-description">Human agents' independent analyses and QA decision.</p><div id="thread-content"></div>
+      <div class="modal-actions"><button type="button" class="btn-secondary" data-close="thread-dialog">Close</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="review-dialog" class="demo-dialog">
+    <form id="review-form" class="modal-content">
+      <h2 class="modal-title">Add Blind Analysis</h2><p class="dialog-description">Job ID: <strong id="review-job"></strong> · Record your independent assessment without relying on other reviews.</p>
+      <div class="form-group"><label for="review-verdict">Your Policy Verdict</label><select id="review-verdict" required><option value="">Select a verdict</option><option>Accurate</option><option>Needs context</option><option>Unable to determine</option></select></div>
+      <div class="form-group field-space"><label for="review-note">Your Rationale</label><textarea id="review-note" rows="4" minlength="15" required placeholder="Explain your decision (at least 15 characters)"></textarea></div>
+      <div class="modal-actions"><button type="button" class="btn-secondary" data-close="review-dialog">Cancel</button><button type="submit" class="btn-primary">Submit</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="qa-dialog" class="demo-dialog">
+    <form id="qa-form" class="modal-content qa-content">
+      <h2 class="modal-title">QA Resolution</h2><p class="dialog-description">Job ID: <strong id="qa-job"></strong> · Human QA makes the final decision.</p>
+      <section id="guide-panel" class="guide-panel" aria-label="Guided practice" hidden>
+        <h3>Guided practice · fictional copy</h3>
+        <p id="guide-instruction" role="status"></p>
+        <div class="guide-actions"><button id="guide-next" type="button" class="btn-secondary">Continue to agent checks</button><button id="guide-exit" type="button" class="btn-secondary">Exit practice</button></div>
+      </section>
+      <section class="qa-context" aria-labelledby="qa-context-title">
+        <h3 id="qa-context-title">Case context</h3>
+        <div id="qa-context-content"></div>
+      </section>
+      <section class="agent-assist" aria-labelledby="assist-title">
+        <p id="guide-agent-hint" class="guide-hint" hidden>Step 2: Run the agents and compare their findings and limitations.</p>
+        <div class="assist-heading"><div><h3 id="assist-title">AI agents · QA assistance</h3><p>Simulated playback of three rule-based checks; no live AI is running.</p></div><div class="assist-actions"><button id="run-agents" type="button" class="btn-secondary">Run 3 agents</button><button id="skip-agents" type="button" class="btn-secondary" hidden>Show all results</button></div></div>
+        <p id="agent-progress" class="agent-progress" role="status" aria-live="polite"></p>
+        <div id="agent-results"><p class="agent-placeholder">Run the agents to compare human reviews with the fictional knowledge base.</p></div>
+      </section>
+      <details id="qa-help" class="context-help">
+        <summary>Ask Jixy about verdicts</summary>
+        <p class="field-help">Preset workflow help, not live AI. Your decision remains your own.</p>
+        <div class="help-actions"><button type="button" class="jixy-chip" data-jixy-help="What does Accurate mean?">Accurate</button><button type="button" class="jixy-chip" data-jixy-help="What does Needs context mean?">Needs context</button><button type="button" class="jixy-chip" data-jixy-help="What does Unable to determine mean?">Unable to determine</button></div>
+        <p id="qa-jixy-answer" class="help-answer" role="status"></p>
+      </details>
+      <p id="guide-decision-hint" class="guide-hint" hidden>Step 3: Choose your own verdict and explain it using the evidence. This practice decision will not change the queue.</p>
+      <div class="form-group field-space"><label for="qa-verdict">Your Policy Verdict</label><select id="qa-verdict" required><option value="">Select a verdict</option><option>Accurate</option><option>Needs context</option><option>Unable to determine</option></select></div>
+      <div class="form-group field-space"><label for="qa-note">Your Rationale</label><textarea id="qa-note" rows="4" required placeholder="Explain your QA decision"></textarea></div>
+      <div class="modal-actions"><button type="button" class="btn-secondary" data-close="qa-dialog">Cancel</button><button id="submit-qa" type="submit" class="btn-primary">Submit QA decision</button></div>
+      <p id="qa-save-description" class="dialog-description">The agents do not make or submit this decision. The result is stored in this session only.</p>
+    </form>
+  </dialog>
+
+  <div class="jixy-widget-container">
+    <aside id="jixy-chat" class="glass-panel jixy-chat-panel" aria-label="Jixy workflow helper" hidden>
+      <h2 class="jixy-header">Jixy Knowledge Bot</h2>
+      <div id="jixy-messages" class="jixy-messages" role="status">Simulated knowledge agent: search fictional articles by keyword or ask about the queue. No live AI or real knowledge base is connected.</div>
+      <div class="jixy-chips" aria-label="Example knowledge searches"><button type="button" class="jixy-chip" data-jixy-example="Glass bottles">Glass bottles</button><button type="button" class="jixy-chip" data-jixy-example="Change a booking">Change a booking</button></div>
+      <form id="jixy-form" class="jixy-input-area"><input type="text" id="jixy-input" aria-label="Ask Jixy" placeholder="Search examples or ask about the queue..." required><button type="submit" class="btn-primary jixy-send-btn">Send</button></form>
+    </aside>
+    <button id="ai-toggle-btn" type="button" aria-label="Open Jixy help" aria-expanded="false" aria-controls="jixy-chat" title="Ask Jixy">
+      <span class="ai-face" aria-hidden="true"><span class="ai-eye"><span class="ai-pupil"></span></span><span class="ai-eye"><span class="ai-pupil"></span></span></span>
+    </button>
+  </div>
+  <script src="agent.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
